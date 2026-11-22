@@ -217,11 +217,7 @@ def plot_results(rows, path):
     positive = grid.compressed()
     if not positive.size:
         raise ValueError("No positive event counts are available to plot.")
-    vmin = float(positive.min())
-    vmax = float(positive.max())
-    if vmin == vmax:
-        vmax = vmin * 10
-    norm = LogNorm(vmin=vmin, vmax=vmax)
+    norm = LogNorm(vmin=1, vmax=1e5)
 
     x_edges = cell_edges(masses, single_step=25)
     y_edges = cell_edges(epsilon_squared, logarithmic=True, single_step=0.5)
