@@ -1,0 +1,59 @@
+# DUNE ND-LAr starter card for an on-axis detector-position scan.
+# Masses are in GeV; lengths are in meters.
+# The detector is the full active LAr volume only, not the cryostat.
+
+# Starter dark-photon benchmark; adjust for the physics scan.
+model Dark_Photon
+epsilon 1e-3
+dark_matter_mass 0.01
+dark_photon_mass 0.03
+alpha_D 0.5
+
+# DUNE reference exposure and beam settings.
+POT 1.1e21
+pi0_per_POT 4.5
+samplesize 1000000
+max_trials 20000000
+seed 114234
+burn_max 1000
+burn_timeout 20000
+beam_energy 120
+p_num_target 6
+n_num_target 6
+
+# Starter production channel; add other channels when their normalization is set.
+production_channel pi0_decay
+production_distribution bmpt
+
+# Generate electron-recoil events without an analysis threshold.
+signal_channel NCE_electron
+min_scatter_energy 0
+max_scatter_energy 120
+
+output_file Events/dune_ndlar_on_axis_events.dat
+summary_file Events/dune_ndlar_on_axis_summary.dat
+output_mode comprehensive
+
+# On-axis active-volume center in the BdNMC beam frame.
+detector cuboid
+x-position 0
+y-position 0
+z-position 574
+width 7
+height 3
+length 5
+
+# Hall-aligned cuboid in BdNMC's beam-frame XYX convention.
+# The ND beam slope is 5.3 degrees; det-phi is in radians.
+det-phi -0.09250245036
+det-theta 0
+det-psi 0
+
+# Liquid argon at 87.3 K. number_density is Ar atoms per cm^3;
+# constituent counts use the dominant isotope approximation, Ar-40.
+material Argon
+number_density 2.104462927e22
+proton_number 18
+neutron_number 22
+electron_number 18
+mass 37.2113264

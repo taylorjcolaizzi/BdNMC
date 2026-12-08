@@ -116,6 +116,29 @@ to match your allocation.
 
 ---
 
+## DUNE ND-LAr Detector Position Scan
+
+`detector_position_scan.py` uses `parameter_template_dune_ndlar.dat` to scan
+the on-axis position and positive x offsets in 1 m steps, including the 30.5 m
+endpoint. Preview the positions with:
+
+```bash
+python3 detector_position_scan.py --dry-run
+```
+
+Run the simulations with:
+
+```bash
+python3 detector_position_scan.py
+```
+
+Each position writes its event and summary files under
+`Events/detector_position_scan`; `position_scan.csv` records the predicted
+event count. The template uses comprehensive output to retain recoil events,
+so the event files may be large.
+
+---
+
 ## Example Output
 
 For the supplied example parameter card, the simulation should print a result similar to:
