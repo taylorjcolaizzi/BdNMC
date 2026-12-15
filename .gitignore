@@ -5,4 +5,8 @@ Cards/.visible_signal_scan_*.dat
 Cards/parameter_*.dat
 Events/batch/
 Events/summary.dat
+Events/detector_position_scan/
+Events/detector_position_mass_scan/
+Events/detector_position_mass_array/
+Events/.DS_Store
 logs/
