@@ -1,0 +1,11 @@
+# Outputs, stock builds and the local Python environment are not tracked.
+phase0/out/
+phase0/lists/*.dat
+validation/out/
+stock
+.venv
+v0/v0_dump
+__pycache__/
+*.egg-info/
+.pytest_cache/
+*.npz
