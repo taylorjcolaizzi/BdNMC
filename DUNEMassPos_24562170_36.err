@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "detector_position_mass_scan.py", line 126, in run_point
+    text=True,
+  File "/usr/lib64/python3.6/subprocess.py", line 423, in run
+    with Popen(*popenargs, **kwargs) as process:
+TypeError: __init__() got an unexpected keyword argument 'text'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "detector_position_mass_scan.py", line 269, in <module>
+    main()
+  File "detector_position_mass_scan.py", line 240, in main
+    row = run_point(mass_dp_mev, x_position, output_root, executable)
+  File "detector_position_mass_scan.py", line 134, in run_point
+    card_path.unlink(missing_ok=True)
+TypeError: unlink() got an unexpected keyword argument 'missing_ok'
