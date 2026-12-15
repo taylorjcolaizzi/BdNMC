@@ -11,6 +11,8 @@
 #SBATCH --error=%x_%A_%a.err
 #SBATCH --account=ldmxuva
 #SBATCH --array=0-415%16
+#SBATCH --mail-user=zxk4gs@virginia.edu
+#SBATCH --mail-type=ALL
 
 set -euo pipefail
 
