@@ -176,10 +176,36 @@ sbatch detector_position_mass_slurm.sh
 
 The array requests one CPU and 1 GB of memory per task, with at most 16 tasks
 running concurrently. Update the account, partition, time limit, or concurrency
-limit in the script as needed for your allocation. Each task records its result
-in the shared `position_mass_scan.csv` under a file lock; rerunning a task
-updates that point instead of duplicating its row. Event and summary files are
-written under `Events/detector_position_mass_array`.
+limit in the script as needed for your allocation.
+
+The launcher can use a newer Python module or virtual-environment executable.
+For a Rivanna module whose exact name is known:
+
+```bash
+PYTHON_MODULE=python/3.14 sbatch detector_position_mass_slurm.sh
+```
+
+Or provide an explicit interpreter:
+
+```bash
+PYTHON_BIN=/path/to/python sbatch detector_position_mass_slurm.sh
+```
+
+The GPU environment documentation uses Python 3.14.9 on GPU nodes; stock
+BdNMC does not require GPU packages, and the stock scan script uses only the
+Python standard library.
+
+Each task writes one isolated `result.csv` in that point's directory instead of
+concurrently rewriting a shared file. After the array completes, merge the
+point files into the final CSV with:
+
+```bash
+python3 detector_position_mass_scan.py \
+  --output-dir Events/detector_position_mass_array \
+  --merge-results
+```
+
+Event and summary files are written under `Events/detector_position_mass_array`.
 
 ---
 

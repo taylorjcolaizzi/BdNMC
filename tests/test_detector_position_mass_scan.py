@@ -9,7 +9,8 @@ from unittest.mock import patch
 from detector_position_mass_scan import (
     RESULT_FIELDS,
     main,
-    record_result,
+    merge_point_results,
+    record_point_result,
     run_point,
 )
 
@@ -24,24 +25,21 @@ class DetectorPositionMassScanTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     main()
 
-    def test_record_result_upserts_points_and_sorts_rows(self):
+    def test_record_and_merge_point_results(self):
         with tempfile.TemporaryDirectory() as output_dir:
-            result_path = Path(output_dir) / "position_mass_scan.csv"
+            output_root = Path(output_dir)
             first_row = dict(zip(RESULT_FIELDS, ("30", "10", "2.0", "12.5")))
             second_row = dict(zip(RESULT_FIELDS, ("40", "13.333", "3.0", "8")))
 
-            record_result(result_path, second_row)
-            record_result(result_path, first_row)
-            updated_first_row = {
-                **first_row,
-                "predicted_events": "13",
-            }
-            record_result(result_path, updated_first_row)
-
-            with result_path.open(newline="", encoding="utf-8") as csv_file:
+            record_point_result(output_root / "mDP_40MeV" / "x_3p0m" / "result.csv", second_row)
+            record_point_result(output_root / "mDP_30MeV" / "x_2p0m" / "result.csv", first_row)
+            merged_path = output_root / "position_mass_scan.csv"
+            count = merge_point_results(output_root, merged_path)
+            with merged_path.open(newline="", encoding="utf-8") as csv_file:
                 rows = list(csv.DictReader(csv_file))
 
-        self.assertEqual(rows, [updated_first_row, second_row])
+        self.assertEqual(count, 2)
+        self.assertEqual(rows, [first_row, second_row])
 
     def test_run_point_sets_mass_ratio_and_detector_position(self):
         with tempfile.TemporaryDirectory() as output_dir:

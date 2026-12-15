@@ -46,17 +46,26 @@ fi
 
 cd "$SLURM_SUBMIT_DIR"
 
+if [[ -n "${PYTHON_MODULE:-}" ]]; then
+    if ! command -v module >/dev/null 2>&1; then
+        echo "PYTHON_MODULE was set, but 'module' is not available." >&2
+        exit 1
+    fi
+    module load "$PYTHON_MODULE"
+fi
+
 if [[ ! -x build/main ]]; then
     echo "build/main is missing; build it once in a Rivanna compute session before submission." >&2
     exit 1
 fi
 
-if ! command -v python3 >/dev/null 2>&1; then
-    echo "python3 is not available in the job environment." >&2
+PYTHON_BIN="${PYTHON_BIN:-python3}"
+if ! command -v "$PYTHON_BIN" >/dev/null 2>&1; then
+    echo "Python executable '$PYTHON_BIN' is not available in the job environment." >&2
     exit 1
 fi
 
 export BDNMC_EXECUTABLE="$PWD/build/main"
-python3 detector_position_mass_scan.py \
+"$PYTHON_BIN" detector_position_mass_scan.py \
     --point "$MASS_MEV" "$X_POSITION_M" \
     --output-dir "$OUTPUT_DIR"

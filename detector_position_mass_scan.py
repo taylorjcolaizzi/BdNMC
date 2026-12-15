@@ -2,7 +2,6 @@
 
 import argparse
 import csv
-import fcntl
 import math
 import os
 import re
@@ -26,34 +25,37 @@ RESULT_FIELDS = (
 )
 
 
-def record_result(path, row):
-    with path.open("a+", newline="", encoding="utf-8") as csv_file:
-        fcntl.flock(csv_file.fileno(), fcntl.LOCK_EX)
-        csv_file.seek(0)
-        reader = csv.DictReader(csv_file)
-        if reader.fieldnames not in (None, list(RESULT_FIELDS)):
-            raise ValueError(f"{path} has an unexpected CSV header.")
-        rows = list(reader)
-        point_key = (row["mass_dp_mev"], row["x_position_m"])
-        rows = [
-            existing
-            for existing in rows
-            if (existing["mass_dp_mev"], existing["x_position_m"]) != point_key
-        ]
-        rows.append(row)
-        rows.sort(
-            key=lambda result: (
-                float(result["mass_dp_mev"]),
-                float(result["x_position_m"]),
-            )
-        )
+def record_point_result(path, row):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="", encoding="utf-8") as csv_file:
+        writer = csv.DictWriter(csv_file, fieldnames=RESULT_FIELDS)
+        writer.writeheader()
+        writer.writerow(row)
+        csv_file.flush()
 
-        csv_file.seek(0)
-        csv_file.truncate()
+
+def merge_point_results(output_root, results_path):
+    rows = []
+    for point_result in output_root.rglob("result.csv"):
+        with point_result.open(newline="", encoding="utf-8") as csv_file:
+            reader = csv.DictReader(csv_file)
+            if reader.fieldnames != list(RESULT_FIELDS):
+                raise ValueError(
+                    f"{point_result} has an unexpected CSV header."
+                )
+            rows.extend(reader)
+
+    rows.sort(
+        key=lambda result: (
+            float(result["mass_dp_mev"]),
+            float(result["x_position_m"]),
+        )
+    )
+    with results_path.open("w", newline="", encoding="utf-8") as csv_file:
         writer = csv.DictWriter(csv_file, fieldnames=RESULT_FIELDS)
         writer.writeheader()
         writer.writerows(rows)
-        csv_file.flush()
+    return len(rows)
 
 
 def parse_predicted_events(output):
@@ -123,7 +125,7 @@ def run_point(mass_dp_mev, x_position, output_root, executable):
             check=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            text=True,
+            universal_newlines=True,
         )
     except subprocess.CalledProcessError as error:
         raise RuntimeError(
@@ -131,7 +133,10 @@ def run_point(mass_dp_mev, x_position, output_root, executable):
             f"x={x_position:g} m:\n{error.stdout}{error.stderr}"
         ) from error
     finally:
-        card_path.unlink(missing_ok=True)
+        try:
+            card_path.unlink()
+        except FileNotFoundError:
+            pass
 
     return {
         "mass_dp_mev": format(mass_dp_mev, ".12g"),
@@ -183,6 +188,11 @@ def parse_args():
         action="store_true",
         help="Show the planned mass and position grid without running simulations.",
     )
+    parser.add_argument(
+        "--merge-results",
+        action="store_true",
+        help="Merge per-point result.csv files without running simulations.",
+    )
     return parser.parse_args()
 
 
@@ -224,6 +234,14 @@ def main():
         print("Dark-matter mass: mDP / 3")
         return
 
+    output_root = args.output_dir.resolve()
+    output_root.mkdir(parents=True, exist_ok=True)
+    results_path = output_root / "position_mass_scan.csv"
+    if args.merge_results:
+        count = merge_point_results(output_root, results_path)
+        print(f"Merged {count} point results into {results_path}")
+        return
+
     executable = args.executable
     if not executable.is_absolute():
         executable = (ROOT / executable).resolve()
@@ -232,18 +250,20 @@ def main():
     if not os.access(executable, os.X_OK):
         raise PermissionError(f"BdNMC executable is not executable: {executable}")
 
-    output_root = args.output_dir.resolve()
-    output_root.mkdir(parents=True, exist_ok=True)
-    results_path = output_root / "position_mass_scan.csv"
     if args.point is not None:
         mass_dp_mev, x_position = args.point
         row = run_point(mass_dp_mev, x_position, output_root, executable)
-        record_result(results_path, row)
+        point_dir = (
+            output_root
+            / mass_tag(mass_dp_mev)
+            / position_tag(x_position)
+        )
+        record_point_result(point_dir / "result.csv", row)
         print(
             f"mDP={mass_dp_mev:g} MeV, x={x_position:g} m: "
             f"{row['predicted_events']} predicted events"
         )
-        print(f"Scan results written to {results_path}")
+        print(f"Point results written to {point_dir / 'result.csv'}")
         return
 
     total = len(masses) * len(X_POSITIONS_M)
