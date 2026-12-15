@@ -137,6 +137,50 @@ Each position writes its event and summary files under
 event count. The template uses comprehensive output to retain recoil events,
 so the event files may be large.
 
+### DUNE ND-LAr Detector Position and Mass Scan
+
+`detector_position_mass_scan.py` repeats the position grid for each
+dark-photon mass, with `dark_matter_mass = dark_photon_mass / 3`. The default
+mass grid is 10–130 MeV in 10 MeV steps, below the π⁰-decay production limit
+used by the template. Preview the full grid with:
+
+```bash
+python3 detector_position_mass_scan.py --dry-run
+```
+
+Run the scan with:
+
+```bash
+python3 detector_position_mass_scan.py
+```
+
+To select a smaller or custom mass grid, pass `--masses-mev` followed by the
+dark-photon masses in MeV, for example:
+
+```bash
+python3 detector_position_mass_scan.py --masses-mev 20 40 60
+```
+
+Each mass/position point writes event and summary files under
+`Events/detector_position_mass_scan`; `position_mass_scan.csv` records both
+masses, detector position, and predicted event count. With the default grid
+this runs 416 simulations, and comprehensive event output can use substantial
+disk space.
+
+For Rivanna, build `build/main` once in a compute session, then submit the
+one-point-per-task Slurm array from the repository root:
+
+```bash
+sbatch detector_position_mass_slurm.sh
+```
+
+The array requests one CPU and 1 GB of memory per task, with at most 16 tasks
+running concurrently. Update the account, partition, time limit, or concurrency
+limit in the script as needed for your allocation. Each task records its result
+in the shared `position_mass_scan.csv` under a file lock; rerunning a task
+updates that point instead of duplicating its row. Event and summary files are
+written under `Events/detector_position_mass_array`.
+
 ---
 
 ## Example Output
