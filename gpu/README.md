@@ -74,3 +74,39 @@ generic, experiment-independent parameter cards.
 
 Outputs (`phase0/out/`, `validation/out/`), stock builds (`stock/`) and the virtual environment (`.venv/`) are not
 tracked. Pinned Python versions for the CPU environment: `requirements-lock.txt`.
+
+## DUNE ND-LAr detector-position and mass scan
+
+`detector_position_mass_scan.py` uses the DUNE starter card in
+`parameter_template_dune_ndlar.dat`. It scans x positions 0–30 m in 1 m
+steps plus 30.5 m, and dark-photon masses 10–130 MeV in 10 MeV steps, with
+`m_DM = m_DP / 3`. The default run uses 1,048,576 fixed production trials per
+point and writes `position_mass_scan.csv` plus `position_mass_scan.json` under
+`validation/out/detector_position_mass_scan`. The CSV records predicted
+unweighted and weighted events, accepted events, and per-point run/compile
+times. Accepted event files are optional (`--write-hdf5`).
+
+Preview the grid or test one point on CPU:
+
+```bash
+python detector_position_mass_scan.py --dry-run
+python detector_position_mass_scan.py --point 30 2 --trials 65536
+```
+
+Run the full scan on one GPU:
+
+```bash
+sbatch detector_position_mass_slurm.sh --batch 64 --trials 1048576
+```
+
+The script requires JAX to select a GPU backend. Edit the Slurm partition,
+GPU request, time and memory to match the Rivanna allocation. Each point is
+checkpointed to the CSV, so completed rows survive an interrupted job and
+are replaced if rerun. The scan groups all masses at each detector position:
+masses are runtime inputs to the port, while the detector geometry is static
+for JAX compilation. For accepted HDF5 events, install the optional `hdf5`
+dependency and pass `--write-hdf5`.
+
+The port runs a fixed number of production trials, rather than stock's
+accepted-event `samplesize` stopping rule. Compare the trial count and
+precision in the JSON metadata when interpreting results or timing.

@@ -1,0 +1,50 @@
+# DUNE ND-LAr starter card for the detector-position and mass scan.
+# Masses are in GeV; lengths are in meters.
+# The detector is the full active LAr volume only, not the cryostat.
+
+model Dark_Photon
+epsilon 1e-3
+dark_matter_mass 0.01
+dark_photon_mass 0.03
+alpha_D 0.5
+
+POT 1.1e21
+pi0_per_POT 4.5
+samplesize 1000000
+max_trials 20000000
+seed 114234
+burn_max 1000
+burn_timeout 20000
+beam_energy 120
+p_num_target 6
+n_num_target 6
+
+production_channel pi0_decay
+production_distribution bmpt
+
+signal_channel NCE_electron
+min_scatter_energy 0
+max_scatter_energy 120
+
+output_file Events/dune_ndlar_on_axis_events.dat
+summary_file Events/dune_ndlar_on_axis_summary.dat
+output_mode comprehensive
+
+detector cuboid
+x-position 0
+y-position 0
+z-position 574
+width 7
+height 3
+length 5
+
+det-phi -0.09250245036
+det-theta 0
+det-psi 0
+
+material Argon
+number_density 2.104462927e22
+proton_number 18
+neutron_number 22
+electron_number 18
+mass 37.2113264

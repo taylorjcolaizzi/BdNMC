@@ -179,6 +179,18 @@ electrons = c["electron"][res["accepted_mask"]]
 - **Mass scans:** masses are runtime inputs, so the cards of a scan share the compiled kernel;
   `validation/run_grid.py` runs a grid of base cards and masses to a target number of accepted events each.
 
+**DUNE ND-LAr detector-position and mass scan.** `detector_position_mass_scan.py` in `gpu/` scans the DUNE starter
+card copied to `gpu/parameter_template_dune_ndlar.dat`. From the GPU directory, preview the 416-point grid with
+`python detector_position_mass_scan.py --dry-run`; test one point with
+`python detector_position_mass_scan.py --point 30 2 --trials 65536`. The default run uses 1,048,576 fixed production
+trials per point and writes predicted-event counts and timing/compile metrics to CSV and JSON under
+`gpu/validation/out/detector_position_mass_scan`. It groups masses by detector position to reuse JAX compilations;
+detector geometry is static, but mass values are runtime inputs. Run it on a single Rivanna GPU with
+`sbatch detector_position_mass_slurm.sh` from `gpu/` (adjust the Slurm GPU request and allocation settings for the
+site). The batch script requires a GPU backend. HDF5 event output is optional via `--write-hdf5` and requires
+`pip install -e '.[hdf5]'`. The port uses fixed production trials rather than stock's accepted-event
+`samplesize` stopping rule.
+
 ### What the port accepts
 
 | Card setting | Port |
